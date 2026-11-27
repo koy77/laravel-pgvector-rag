@@ -104,8 +104,12 @@ jobs:
 
       - name: Check links in the README
         run: |
-          grep -oE 'https?://[^ )"]+' README.md | grep -v '127.0.0.1' | sort -u | while read -r url; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 "$url")
+          urls=$(grep -oE 'https?://[A-Za-z0-9._~:/?#@!$&*+,;=%-]+' README.md \
+            | sed 's/[.,)]*$//' \
+            | grep -vE 'https?://(localhost|127\.0\.0\.1)' \
+            | sort -u)
+          for url in $urls; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 "$url" || echo 000)
             if [ "$code" != "200" ]; then
               echo "::error::broken link: $url -> $code"
               exit 1
