@@ -1,16 +1,20 @@
 SHELL := /bin/bash
 
-.PHONY: help up down install key demo test analyse lint seed fresh logs
+.PHONY: help up down install key demo test analyse lint seed fresh logs serve
 
 help:
 	@echo "up       - start PostgreSQL 16 + pgvector on :5439"
 	@echo "down     - stop the database (data stays in the kb_pgdata volume)"
 	@echo "install  - composer install, .env, app key, migrate"
+	@echo "serve    - run the demo on http://127.0.0.1:8000"
 	@echo "demo     - seed the corpus, index it and print the retrieval trace"
 	@echo "test     - PHPUnit against the kb_test database"
 	@echo "analyse  - PHPStan (larastan, level 8)"
 	@echo "lint     - Pint in test mode"
 	@echo "fresh    - drop the schema, re-seed and re-index"
+
+serve:
+	php artisan serve --host=127.0.0.1 --port=8000
 
 up:
 	docker compose up -d db

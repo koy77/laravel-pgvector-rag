@@ -129,15 +129,41 @@ recorded in `origins`, and neither can replace a measured score — they only br
 
 ## Running it
 
-Requirements: PHP 8.3+, Composer, Docker.
+### One command (Docker)
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:8000>. The container waits for PostgreSQL, runs the migrations, seeds the demo
+corpus, indexes it and serves the page, so there is nothing else to install. First build takes a couple
+of minutes (Composer install); later starts are instant.
+
+![The search page](docs/screenshot.png)
+
+### Local PHP 8.3+
 
 ```bash
 make up          # PostgreSQL 16 + pgvector on :5439 (creates kb and kb_test)
 make install     # composer install, .env, app key, migrations
 make demo        # seeds the corpus, indexes it, prints the retrieval trace
+make serve       # http://127.0.0.1:8000
 ```
 
-Open `http://127.0.0.1:8000` after `php artisan serve` for the same pipeline over HTTP.
+`make install` needs a local PHP with `pdo_pgsql` and a Composer binary: a bare clone has no `vendor/`,
+so `php artisan` does not run until dependencies are installed.
+
+### Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `Failed opening required .../vendor/autoload.php` | dependencies not installed | `composer install` |
+| The page says the database is not reachable | PostgreSQL is not up | `docker compose up -d db` or `make up` |
+| The page says the corpus is empty | schema exists, no demo data | `php artisan kb:demo --fresh` |
+| `SQLSTATE[42P01] relation "page_cards" does not exist` | migrations not run | `php artisan migrate --force` |
+| Port 5439 or 8000 already in use | another service owns the port | change the mapping in `docker-compose.yml` |
+| `composer install` refuses the PHP version | local PHP is older than 8.3 | use the Docker path above |
+
 
 The demo command runs the whole path — planner, embeddings, four channels, fusion — and prints each
 step, including the per-channel rankings before fusion. Without `OPENAI_API_KEY` the planner is

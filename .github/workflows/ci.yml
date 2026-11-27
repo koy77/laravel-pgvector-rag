@@ -101,3 +101,14 @@ jobs:
 
       - name: Pint
         run: vendor/bin/pint --test
+
+      - name: Check links in the README
+        run: |
+          grep -oE 'https?://[^ )"]+' README.md | grep -v '127.0.0.1' | sort -u | while read -r url; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 20 "$url")
+            if [ "$code" != "200" ]; then
+              echo "::error::broken link: $url -> $code"
+              exit 1
+            fi
+            echo "ok: $url"
+          done
