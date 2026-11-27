@@ -5,7 +5,7 @@
 [![tests](https://github.com/koy77/laravel-pgvector-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/koy77/laravel-pgvector-rag/actions/workflows/ci.yml)
 
 This repository is a standalone, sanitized demo of the retrieval layer behind the **farmandask**
-assistant ([farmandask.com](https://farmandask.com), currently in pilot with real users). It contains
+assistant ([farmandask.app](https://farmandask.app), currently in pilot with real users). It contains
 no client code and no client data: the corpus is synthetic, the domain is a generic equipment manual,
 and the model calls sit behind contracts, so the whole path runs without an API key.
 
